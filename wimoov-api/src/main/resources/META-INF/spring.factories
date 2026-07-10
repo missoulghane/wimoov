@@ -1,0 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+ma.wimoov.shared.infrastructure.configuration.DotenvEnvironmentPostProcessor
