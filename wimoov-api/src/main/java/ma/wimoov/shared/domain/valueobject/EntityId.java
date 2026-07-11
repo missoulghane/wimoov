@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * Generic identifier value object encapsulating a UUID. Feature-specific id types
- * (UserId, BusId, StopId, ...) wrap this type by composition rather than inheritance,
+ * (UserId, LineId, StopId, ...) wrap this type by composition rather than inheritance,
  * since domain identifiers are immutable final records.
  */
 public record EntityId(UUID value) {

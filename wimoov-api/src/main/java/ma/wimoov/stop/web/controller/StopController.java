@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
-import ma.wimoov.bus.domain.valueobject.BusId;
+import ma.wimoov.line.domain.valueobject.LineId;
 import ma.wimoov.shared.domain.pagination.PageRequest;
 import ma.wimoov.stop.application.command.CreateStopCommand;
 import ma.wimoov.stop.application.command.DeleteStopCommand;
@@ -82,7 +82,7 @@ public class StopController {
     @PostMapping
     public ResponseEntity<Void> create(@Valid @RequestBody CreateStopRequest request) {
         CreateStopCommand command = new CreateStopCommand(
-                request.name(), request.latitude(), request.longitude(), toBusIds(request.servedLines()), request.equipment());
+                request.name(), request.latitude(), request.longitude(), toLineIds(request.servedLines()), request.equipment());
         StopId id = createStopUseCase.create(command);
         return ResponseEntity.created(URI.create("/api/v1/stops/" + id)).build();
     }
@@ -98,7 +98,7 @@ public class StopController {
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     @PatchMapping("/{id}/served-lines")
     public StopResponse updateServedLines(@PathVariable String id, @Valid @RequestBody UpdateServedLinesRequest request) {
-        UpdateServedLinesCommand command = new UpdateServedLinesCommand(StopId.of(id), toBusIds(request.servedLines()));
+        UpdateServedLinesCommand command = new UpdateServedLinesCommand(StopId.of(id), toLineIds(request.servedLines()));
         return StopResponse.from(updateServedLinesUseCase.updateServedLines(command));
     }
 
@@ -109,10 +109,10 @@ public class StopController {
         deleteStopUseCase.delete(new DeleteStopCommand(StopId.of(id)));
     }
 
-    private static Set<BusId> toBusIds(Set<String> ids) {
+    private static Set<LineId> toLineIds(Set<String> ids) {
         if (ids == null) {
             return Set.of();
         }
-        return ids.stream().map(BusId::of).collect(Collectors.toSet());
+        return ids.stream().map(LineId::of).collect(Collectors.toSet());
     }
 }

@@ -1,5 +1,6 @@
 package ma.wimoov.shared.web.advice;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,5 +28,10 @@ public class ThrowingTestController {
     @GetMapping("/test/conflict")
     void conflict() {
         throw new OptimisticLockingFailureException("nope");
+    }
+
+    @GetMapping("/test/data-integrity-violation")
+    void dataIntegrityViolation() {
+        throw new DataIntegrityViolationException("nope");
     }
 }

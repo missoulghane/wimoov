@@ -1,0 +1,1 @@
+export { routesProtectedRoutes } from './routes'

@@ -2,7 +2,7 @@
 
 Ce document est la référence à respecter pour **toute génération de code future** dans ce
 projet, qu'il s'agisse de modules transverses (`shared`, `auth`, `user`) ou de features
-métier (`bus`, `stop`, et toute future feature). Toute déviation par rapport aux règles
+métier (`line`, `stop`, et toute future feature). Toute déviation par rapport aux règles
 ci-dessous doit être explicitement signalée et justifiée.
 
 ## 1. Modules transverses toujours présents
@@ -37,7 +37,7 @@ web → application → domain ← infrastructure
 
 - Records ou classes finales immuables, factory methods validantes (`of(...)`, `newId()`).
 - `equals`/`hashCode` sur la valeur pour tous les value objects.
-- Identité entre agrégats via VO d'ID (`UserId`, `BusId`, `StopId`, ...), jamais par
+- Identité entre agrégats via VO d'ID (`UserId`, `LineId`, `StopId`, ...), jamais par
   référence objet directe. Chaque VO d'ID **compose** `shared.domain.valueobject.EntityId`
   (un `record` ne peut pas hériter d'une classe : la composition remplace l'héritage).
 
@@ -94,8 +94,8 @@ Structure identique pour `shared`, `auth`, `user`, et chaque feature métier :
 - Toute dépendance cross-feature passe par un port out défini côté feature appelante
   (`application/port/out`), implémenté par un adapter en `infrastructure/adapter` qui
   délègue au port `in` (use case) public de la feature cible — jamais à son repository.
-  Exemple : `stop` définit `BusLookupPort`, implémenté par `BusLookupAdapter` qui appelle
-  `bus.application.port.in.GetBusUseCase`.
+  Exemple : `stop` définit `LineLookupPort`, implémenté par `LineLookupAdapter` qui appelle
+  `line.application.port.in.GetLineUseCase`.
 
 ## 7. Découpage des controllers
 

@@ -18,8 +18,8 @@ import ma.wimoov.auth.infrastructure.security.JwtService;
 import ma.wimoov.shared.domain.valueobject.EntityId;
 
 /**
- * Exercises the cross-feature dependency (rule 5): stop validates served bus lines
- * via its BusLookupPort adapter, which calls bus's public GetBusUseCase.
+ * Exercises the cross-feature dependency (rule 5): stop validates served lines
+ * via its LineLookupPort adapter, which calls line's public GetLineUseCase.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
@@ -36,10 +36,10 @@ class StopIntegrationTest {
     }
 
     @Test
-    void creating_a_stop_referencing_an_existing_bus_line_succeeds() throws Exception {
+    void creating_a_stop_referencing_an_existing_line_succeeds() throws Exception {
         String token = adminToken();
 
-        MvcResult busResult = mockMvc.perform(post("/api/v1/buses")
+        MvcResult lineResult = mockMvc.perform(post("/api/v1/lines")
                         .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -47,28 +47,28 @@ class StopIntegrationTest {
                                 """))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String busLocation = busResult.getResponse().getHeader("Location");
-        String busId = busLocation.substring(busLocation.lastIndexOf('/') + 1);
+        String lineLocation = lineResult.getResponse().getHeader("Location");
+        String lineId = lineLocation.substring(lineLocation.lastIndexOf('/') + 1);
 
         mockMvc.perform(post("/api/v1/stops")
                         .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"name":"Central","latitude":10.0,"longitude":20.0,"servedLines":["%s"],"equipment":["BENCH"]}
-                                """.formatted(busId)))
+                                """.formatted(lineId)))
                 .andExpect(status().isCreated());
     }
 
     @Test
-    void creating_a_stop_referencing_an_unknown_bus_line_is_rejected() throws Exception {
-        String unknownBusId = UUID.randomUUID().toString();
+    void creating_a_stop_referencing_an_unknown_line_is_rejected() throws Exception {
+        String unknownLineId = UUID.randomUUID().toString();
 
         mockMvc.perform(post("/api/v1/stops")
                         .header("Authorization", adminToken())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"name":"Central","latitude":10.0,"longitude":20.0,"servedLines":["%s"],"equipment":[]}
-                                """.formatted(unknownBusId)))
+                                """.formatted(unknownLineId)))
                 .andExpect(status().isBadRequest());
     }
 }

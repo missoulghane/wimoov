@@ -45,4 +45,12 @@ class GlobalExceptionHandlerWebMvcTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status", is(409)));
     }
+
+    @Test
+    @WithMockUser
+    void data_integrity_violation_maps_to_409() throws Exception {
+        mockMvc.perform(get("/api/v1/test/data-integrity-violation").with(csrf()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status", is(409)));
+    }
 }

@@ -3,14 +3,14 @@ package ma.wimoov.stop.domain.model;
 import java.util.Objects;
 import java.util.Set;
 
-import ma.wimoov.bus.domain.valueobject.BusId;
+import ma.wimoov.line.domain.valueobject.LineId;
 import ma.wimoov.stop.domain.valueobject.Location;
 import ma.wimoov.stop.domain.valueobject.StopEquipment;
 import ma.wimoov.stop.domain.valueobject.StopId;
 
 /**
  * Bus stop reference aggregate. Immutable; entity semantics (equals/hashCode by id).
- * Served lines are referenced by BusId only (rule 2: identity via id VO, never by
+ * Served lines are referenced by LineId only (rule 2: identity via id VO, never by
  * direct object reference to another aggregate).
  */
 public final class Stop {
@@ -18,10 +18,10 @@ public final class Stop {
     private final StopId id;
     private final String name;
     private final Location location;
-    private final Set<BusId> servedLines;
+    private final Set<LineId> servedLines;
     private final Set<StopEquipment> equipment;
 
-    private Stop(StopId id, String name, Location location, Set<BusId> servedLines, Set<StopEquipment> equipment) {
+    private Stop(StopId id, String name, Location location, Set<LineId> servedLines, Set<StopEquipment> equipment) {
         this.id = Objects.requireNonNull(id, "id must not be null");
         this.name = requireNonBlank(name, "name");
         this.location = Objects.requireNonNull(location, "location must not be null");
@@ -29,12 +29,12 @@ public final class Stop {
         this.equipment = Set.copyOf(Objects.requireNonNull(equipment, "equipment must not be null"));
     }
 
-    public static Stop create(StopId id, String name, Location location, Set<BusId> servedLines,
+    public static Stop create(StopId id, String name, Location location, Set<LineId> servedLines,
                                Set<StopEquipment> equipment) {
         return new Stop(id, name, location, servedLines, equipment);
     }
 
-    public static Stop reconstruct(StopId id, String name, Location location, Set<BusId> servedLines,
+    public static Stop reconstruct(StopId id, String name, Location location, Set<LineId> servedLines,
                                     Set<StopEquipment> equipment) {
         return new Stop(id, name, location, servedLines, equipment);
     }
@@ -43,7 +43,7 @@ public final class Stop {
         return new Stop(id, newName, newLocation, servedLines, newEquipment);
     }
 
-    public Stop withServedLines(Set<BusId> newServedLines) {
+    public Stop withServedLines(Set<LineId> newServedLines) {
         return new Stop(id, name, location, newServedLines, equipment);
     }
 
@@ -66,7 +66,7 @@ public final class Stop {
         return location;
     }
 
-    public Set<BusId> getServedLines() {
+    public Set<LineId> getServedLines() {
         return servedLines;
     }
 

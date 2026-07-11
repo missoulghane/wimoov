@@ -10,11 +10,11 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 
-import ma.wimoov.bus.domain.model.Bus;
-import ma.wimoov.bus.domain.valueobject.BusId;
-import ma.wimoov.bus.domain.valueobject.BusType;
-import ma.wimoov.bus.infrastructure.mapper.BusPersistenceMapperImpl;
-import ma.wimoov.bus.infrastructure.persistence.BusJpaRepository;
+import ma.wimoov.line.domain.model.Line;
+import ma.wimoov.line.domain.valueobject.LineId;
+import ma.wimoov.line.domain.valueobject.LineType;
+import ma.wimoov.line.infrastructure.mapper.LinePersistenceMapperImpl;
+import ma.wimoov.line.infrastructure.persistence.LineJpaRepository;
 import ma.wimoov.shared.infrastructure.configuration.JpaAuditingConfiguration;
 import ma.wimoov.stop.domain.model.Stop;
 import ma.wimoov.stop.domain.valueobject.Location;
@@ -24,7 +24,7 @@ import ma.wimoov.stop.infrastructure.mapper.StopPersistenceMapperImpl;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({StopRepositoryAdapter.class, StopPersistenceMapperImpl.class, BusPersistenceMapperImpl.class,
+@Import({StopRepositoryAdapter.class, StopPersistenceMapperImpl.class, LinePersistenceMapperImpl.class,
         JpaAuditingConfiguration.class})
 class StopRepositoryAdapterDataJpaTest {
 
@@ -32,20 +32,20 @@ class StopRepositoryAdapterDataJpaTest {
     private StopRepositoryAdapter adapter;
 
     @Autowired
-    private BusJpaRepository busJpaRepository;
+    private LineJpaRepository lineJpaRepository;
 
     @Autowired
-    private BusPersistenceMapperImpl busMapper;
+    private LinePersistenceMapperImpl lineMapper;
 
-    private BusId persistBusLine() {
-        Bus bus = Bus.create(BusId.newId(), "L1", BusType.STANDARD, "line");
-        busJpaRepository.save(busMapper.toEntity(bus));
-        return bus.getId();
+    private LineId persistLine() {
+        Line line = Line.create(LineId.newId(), "L1", LineType.STANDARD, "line");
+        lineJpaRepository.save(lineMapper.toEntity(line));
+        return line.getId();
     }
 
     @Test
     void saves_and_finds_a_stop_with_served_lines_and_equipment() {
-        BusId line = persistBusLine();
+        LineId line = persistLine();
         Stop stop = Stop.create(StopId.newId(), "Central", new Location(10, 20), Set.of(line), Set.of(StopEquipment.BENCH));
 
         adapter.save(stop);
@@ -60,7 +60,7 @@ class StopRepositoryAdapterDataJpaTest {
         Stop stop = Stop.create(StopId.newId(), "Central", new Location(0, 0), Set.of(), Set.of());
         adapter.save(stop);
 
-        BusId line = persistBusLine();
+        LineId line = persistLine();
         adapter.save(stop.withServedLines(Set.of(line)));
 
         Stop reloaded = adapter.findById(stop.getId()).orElseThrow();

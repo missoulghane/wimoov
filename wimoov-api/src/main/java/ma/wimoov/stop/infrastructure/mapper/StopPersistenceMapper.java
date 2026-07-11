@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 
 import org.mapstruct.Mapper;
 
-import ma.wimoov.bus.domain.valueobject.BusId;
+import ma.wimoov.line.domain.valueobject.LineId;
 import ma.wimoov.stop.domain.model.Stop;
 import ma.wimoov.stop.domain.valueobject.Location;
 import ma.wimoov.stop.domain.valueobject.StopId;
@@ -28,13 +28,13 @@ public interface StopPersistenceMapper {
         entity.setName(stop.getName());
         entity.setLatitude(stop.getLocation().latitude());
         entity.setLongitude(stop.getLocation().longitude());
-        entity.setServedLines(stop.getServedLines().stream().map(BusId::asUuid).collect(Collectors.toSet()));
+        entity.setServedLines(stop.getServedLines().stream().map(LineId::asUuid).collect(Collectors.toSet()));
         entity.setEquipment(new HashSet<>(stop.getEquipment()));
         return entity;
     }
 
     default Stop toDomain(StopEntity entity) {
-        Set<BusId> servedLines = entity.getServedLines().stream().map(BusId::of).collect(Collectors.toSet());
+        Set<LineId> servedLines = entity.getServedLines().stream().map(LineId::of).collect(Collectors.toSet());
         return Stop.reconstruct(
                 StopId.of(entity.getId()),
                 entity.getName(),

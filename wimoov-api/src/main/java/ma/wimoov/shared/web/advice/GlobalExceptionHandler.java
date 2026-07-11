@@ -2,6 +2,7 @@ package ma.wimoov.shared.web.advice;
 
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -55,6 +56,17 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ResponseEntity<ErrorResponse> handleOptimisticLock(OptimisticLockingFailureException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, "The resource was modified concurrently, please retry", request);
+    }
+
+    /**
+     * Triggered by a database FK constraint set to ON DELETE RESTRICT (e.g. deleting
+     * a line/stop still referenced by a route) - see route's V6 migration.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("Data integrity violation: {}", ex.getMessage());
+        return build(HttpStatus.CONFLICT,
+                "This resource cannot be deleted or modified because it is still referenced by other data.", request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

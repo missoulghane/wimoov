@@ -11,7 +11,6 @@ import { useUser } from '../hooks/useUser'
 import { useChangeUserStatus } from '../hooks/useChangeUserStatus'
 import { useResendAccountActivation } from '../hooks/useResendAccountActivation'
 import { DeleteUserDialog } from '../components/DeleteUserDialog'
-import { EditUserDialog } from '../components/EditUserDialog'
 import { UserDetailCard } from '../components/UserDetailCard'
 
 export default function UserDetailPage() {
@@ -21,7 +20,6 @@ export default function UserDetailPage() {
   const changeUserStatusMutation = useChangeUserStatus()
   const resendAccountActivationMutation = useResendAccountActivation()
   const { notify } = useNotification()
-  const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
   return (
@@ -42,7 +40,10 @@ export default function UserDetailPage() {
         <Stack spacing={3} sx={{ maxWidth: 640 }}>
           <UserDetailCard user={userQuery.data} />
           <Stack direction="row" spacing={2}>
-            <AppButton variant="contained" onClick={() => setEditDialogOpen(true)}>
+            <AppButton
+              variant="contained"
+              onClick={() => navigate(`/admin/users/${userQuery.data.id}/edit`)}
+            >
               Modifier
             </AppButton>
             <AppButton
@@ -76,11 +77,6 @@ export default function UserDetailPage() {
             </AppButton>
           </Stack>
 
-          <EditUserDialog
-            open={editDialogOpen}
-            user={userQuery.data}
-            onClose={() => setEditDialogOpen(false)}
-          />
           <DeleteUserDialog
             open={deleteDialogOpen}
             user={userQuery.data}

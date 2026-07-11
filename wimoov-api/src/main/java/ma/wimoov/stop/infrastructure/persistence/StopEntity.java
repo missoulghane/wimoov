@@ -41,7 +41,7 @@ public class StopEntity extends AuditableEntity {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "stop_served_line", joinColumns = @JoinColumn(name = "stop_id"))
-    @Column(name = "bus_id", nullable = false)
+    @Column(name = "line_id", nullable = false)
     private Set<UUID> servedLines = new HashSet<>();
 
     @ElementCollection(fetch = FetchType.EAGER)

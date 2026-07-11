@@ -10,9 +10,7 @@ import { useNotification } from '@/shared/hooks/useNotification'
 import type { UserResponse } from '@/shared/types/user'
 import { useUsersList } from '../hooks/useUsersList'
 import type { UserListFilters } from '../types/admin.types'
-import { CreateUserDialog } from '../components/CreateUserDialog'
 import { DeleteUserDialog } from '../components/DeleteUserDialog'
-import { EditUserDialog } from '../components/EditUserDialog'
 import { UserFilterBar } from '../components/UserFilterBar'
 import { UsersDataGrid } from '../components/UsersDataGrid'
 import { useChangeUserStatus } from '../hooks/useChangeUserStatus'
@@ -25,8 +23,6 @@ export default function UsersListPage() {
     pageSize: 20,
   })
   const [filters, setFilters] = useState<UserListFilters>({})
-  const [createDialogOpen, setCreateDialogOpen] = useState(false)
-  const [editingUser, setEditingUser] = useState<UserResponse | null>(null)
   const [deletingUser, setDeletingUser] = useState<UserResponse | null>(null)
 
   const usersQuery = useUsersList(paginationModel.page, paginationModel.pageSize, filters)
@@ -55,7 +51,7 @@ export default function UsersListPage() {
           <AppButton
             variant="contained"
             startIcon={<AddIcon />}
-            onClick={() => setCreateDialogOpen(true)}
+            onClick={() => navigate('/admin/users/new')}
           >
             Nouvel utilisateur
           </AppButton>
@@ -77,19 +73,13 @@ export default function UsersListPage() {
           paginationModel={paginationModel}
           onPaginationModelChange={setPaginationModel}
           onView={(user) => navigate(`/admin/users/${user.id}`)}
-          onEdit={(user) => setEditingUser(user)}
+          onEdit={(user) => navigate(`/admin/users/${user.id}/edit`)}
           onToggleStatus={(user) =>
             changeUserStatusMutation.mutate({ id: user.id, enabled: !user.enabled })
           }
           onDelete={(user) => setDeletingUser(user)}
           onResendActivation={handleResendActivation}
         />
-      )}
-
-      <CreateUserDialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} />
-
-      {editingUser && (
-        <EditUserDialog open user={editingUser} onClose={() => setEditingUser(null)} />
       )}
 
       {deletingUser && (

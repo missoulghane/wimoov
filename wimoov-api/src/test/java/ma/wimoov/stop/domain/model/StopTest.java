@@ -6,7 +6,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import ma.wimoov.bus.domain.valueobject.BusId;
+import ma.wimoov.line.domain.valueobject.LineId;
 import ma.wimoov.stop.domain.valueobject.Location;
 import ma.wimoov.stop.domain.valueobject.StopEquipment;
 import ma.wimoov.stop.domain.valueobject.StopId;
@@ -17,7 +17,7 @@ class StopTest {
     void withServedLines_replaces_only_the_served_lines() {
         Stop stop = Stop.create(StopId.newId(), "Central", new Location(0, 0), Set.of(), Set.of(StopEquipment.BENCH));
 
-        BusId line = BusId.newId();
+        LineId line = LineId.newId();
         Stop updated = stop.withServedLines(Set.of(line));
 
         assertThat(updated.getServedLines()).containsExactly(line);

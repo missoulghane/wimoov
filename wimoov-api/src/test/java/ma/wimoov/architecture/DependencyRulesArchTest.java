@@ -33,6 +33,6 @@ class DependencyRulesArchTest {
     @ArchTest
     static final ArchRule auth_must_not_depend_on_business_features = noClasses()
             .that().resideInAPackage("ma.wimoov.auth..")
-            .should().dependOnClassesThat().resideInAnyPackage("ma.wimoov.bus..", "ma.wimoov.stop..")
+            .should().dependOnClassesThat().resideInAnyPackage("ma.wimoov.line..", "ma.wimoov.stop..")
             .because("auth must not depend on any business feature (module 2 rule)");
 }

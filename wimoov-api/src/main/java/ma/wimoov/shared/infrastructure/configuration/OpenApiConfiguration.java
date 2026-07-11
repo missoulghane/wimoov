@@ -21,7 +21,7 @@ public class OpenApiConfiguration {
     @Bean
     public OpenAPI wimoovOpenApi() {
         return new OpenAPI()
-                .info(new Info().title("Wimoov API").description("Referentiel Bus & Arrets de bus").version("v1"))
+                .info(new Info().title("Wimoov API").description("Referentiel Lignes & Arrets de bus").version("v1"))
                 .addSecurityItem(new SecurityRequirement().addList(BEARER_SCHEME_NAME))
                 .components(new Components().addSecuritySchemes(BEARER_SCHEME_NAME,
                         new SecurityScheme()
